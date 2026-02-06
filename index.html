@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise AI Readiness Assessment</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-2: #1a1a2e;
+            --border: #2a2a3e;
+            --text: #e0e0e8;
+            --text-dim: #8888a0;
+            --accent: #6c63ff;
+            --accent-light: #8b83ff;
+            --green: #4ade80;
+            --yellow: #fbbf24;
+            --red: #f87171;
+            --cyan: #22d3ee;
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ── Layout ── */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-light), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-dim);
+            font-size: 1rem;
+        }
+
+        .header .byline {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            opacity: 0.6;
+        }
+
+        /* ── Progress ── */
+        .progress-container {
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar-bg {
+            height: 4px;
+            background: var(--surface-2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+        }
+
+        /* ── Screens ── */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Company Info Form ── */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* ── Question Cards ── */
+        .question-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .dimension-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-light);
+            background: rgba(108, 99, 255, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        /* ── Options ── */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.9rem 1rem;
+            background: var(--surface-2);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .option:hover {
+            border-color: var(--accent);
+            background: rgba(108, 99, 255, 0.05);
+        }
+
+        .option.selected {
+            border-color: var(--accent);
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .option-score {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--border);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            transition: all 0.15s;
+        }
+
+        .option.selected .option-score {
+            background: var(--accent);
+            color: white;
+        }
+
+        .option-label {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            padding-top: 3px;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 2rem;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        /* ── Report ── */
+        .report-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-section h2 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-light);
+            margin-bottom: 1.25rem;
+        }
+
+        /* Overall Score */
+        .overall-score {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .score-value {
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .score-max {
+            font-size: 1.5rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        .tier-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            letter-spacing: 0.03em;
+        }
+
+        .tier-early { background: rgba(248,113,113,0.15); color: var(--red); }
+        .tier-exploring { background: rgba(251,191,36,0.15); color: var(--yellow); }
+        .tier-ready { background: rgba(74,222,128,0.15); color: var(--green); }
+        .tier-advanced { background: rgba(34,211,238,0.15); color: var(--cyan); }
+
+        .tier-description {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Dimension Bars */
+        .dim-score-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .dim-score-label {
+            width: 180px;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .dim-score-bar-bg {
+            flex: 1;
+            height: 24px;
+            background: var(--surface-2);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .dim-score-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+
+        .dim-score-value {
+            width: 50px;
+            text-align: right;
+            font-size: 0.9rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Radar Chart */
+        .radar-container {
+            display: flex;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+
+        /* Findings */
+        .finding-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0;
+        }
+
+        .finding-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .finding-dot.strength { background: var(--green); }
+        .finding-dot.gap { background: var(--red); }
+
+        .finding-score {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        /* Recommendations */
+        .rec-dimension {
+            margin-bottom: 1.75rem;
+        }
+
+        .rec-dimension:last-child {
+            margin-bottom: 0;
+        }
+
+        .rec-dim-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .rec-dim-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .rec-dim-score {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            padding: 0.15rem 0.5rem;
+            background: var(--surface-2);
+            border-radius: 100px;
+        }
+
+        .rec-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rec-list li {
+            position: relative;
+            padding: 0.4rem 0 0.4rem 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        .rec-list li::before {
+            content: "\2192";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        /* Next Steps */
+        .next-step {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 0;
+        }
+
+        .step-num {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .step-text {
+            font-size: 0.9rem;
+            padding-top: 3px;
+        }
+
+        /* Export buttons */
+        .export-row {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            .header h1 { font-size: 1.5rem; }
+            .score-value { font-size: 3rem; }
+            .dim-score-label { width: 120px; font-size: 0.75rem; }
+            .question-card { padding: 1.25rem; }
+            .nav-buttons { flex-direction: column; gap: 0.5rem; }
+            .nav-buttons .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ══ Header ══ -->
+    <div class="header">
+        <h1>Enterprise AI Readiness Assessment</h1>
+        <p>Evaluate your organization's readiness for AI adoption</p>
+        <div class="byline">Built by Daniel Contreras &middot; Powered by Claude Code</div>
+    </div>
+
+    <!-- ══ Progress Bar ══ -->
+    <div class="progress-container" id="progressContainer" style="display:none;">
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">Question 1 of 18</div>
+    </div>
+
+    <!-- ══ Screen: Intro ══ -->
+    <div class="screen active" id="screen-intro">
+        <div class="question-card">
+            <h2 style="font-size:1.1rem; font-weight:600; margin-bottom:1rem;">What this assessment covers</h2>
+            <p style="color:var(--text-dim); margin-bottom:1.25rem; font-size:0.9rem;">
+                This tool evaluates your enterprise AI readiness across six dimensions, each reflecting a key adoption barrier:
+            </p>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem; margin-bottom:1.5rem;">
+                <div style="padding:0.75rem; background:var(--surface-2); border-radius:8px;">
+                    <div style="font-weight:600; font-size:0.85rem;">Data Infrastructure</div>
+                    <div style="font-size:0.75rem; color:var(--text-dim);">Quality, access, pipelines</div>
+                </div>
+                <div style="padding:0.75rem; background:var(--surface-2); border-radius:8px;">
+                    <div style="font-weight:600; font-size:0.85rem;">Technical Readiness</div>
+                    <div style="font-size:0.75rem; color:var(--text-dim);">Cloud, APIs, security</div>
+                </div>
+                <div style="padding:0.75rem; background:var(--surface-2); border-radius:8px;">
+                    <div style="font-weight:600; font-size:0.85rem;">Org Alignment</div>
+                    <div style="font-size:0.75rem; color:var(--text-dim);">Sponsorship, strategy, change</div>
+                </div>
+                <div style="padding:0.75rem; background:var(--surface-2); border-radius:8px;">
+                    <div style="font-weight:600; font-size:0.85rem;">Team & Skills</div>
+                    <div style="font-size:0.75rem; color:var(--text-dim);">Talent, literacy, training</div>
+                </div>
+                <div style="padding:0.75rem; background:var(--surface-2); border-radius:8px;">
+                    <div style="font-weight:600; font-size:0.85rem;">Use Case Clarity</div>
+                    <div style="font-size:0.75rem; color:var(--text-dim);">Definition, ROI, metrics</div>
+                </div>
+                <div style="padding:0.75rem; background:var(--surface-2); border-radius:8px;">
+                    <div style="font-weight:600; font-size:0.85rem;">Governance</div>
+                    <div style="font-size:0.75rem; color:var(--text-dim);">Policies, compliance, ethics</div>
+                </div>
+            </div>
+            <p style="color:var(--text-dim); font-size:0.85rem;">
+                18 questions &middot; Scored 1-5 per dimension &middot; Personalized recommendations
+            </p>
+        </div>
+        <div style="text-align:center; margin-top:1.5rem;">
+            <button class="btn btn-primary" onclick="startAssessment()">Start Assessment</button>
+        </div>
+    </div>
+
+    <!-- ══ Screen: Company Info ══ -->
+    <div class="screen" id="screen-company">
+        <div class="question-card">
+            <h2 style="font-size:1.1rem; font-weight:600; margin-bottom:1.25rem;">About Your Organization</h2>
+            <div class="form-group">
+                <label>Company / Organization Name</label>
+                <input type="text" id="companyName" placeholder="e.g. Acme Corp">
+            </div>
+            <div class="form-group">
+                <label>Industry</label>
+                <select id="companyIndustry">
+                    <option value="">Select industry...</option>
+                    <option>Financial Services</option>
+                    <option>Healthcare & Life Sciences</option>
+                    <option>Technology</option>
+                    <option>Manufacturing</option>
+                    <option>Retail & E-Commerce</option>
+                    <option>Energy & Utilities</option>
+                    <option>Telecommunications</option>
+                    <option>Government & Public Sector</option>
+                    <option>Education</option>
+                    <option>Media & Entertainment</option>
+                    <option>Professional Services</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Approximate Employee Count</label>
+                <select id="companySize">
+                    <option value="">Select size...</option>
+                    <option>1-100</option>
+                    <option>101-500</option>
+                    <option>501-2,000</option>
+                    <option>2,001-10,000</option>
+                    <option>10,001-50,000</option>
+                    <option>50,000+</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Your Name & Role</label>
+                <input type="text" id="respondentName" placeholder="e.g. Jane Smith, VP of Engineering">
+            </div>
+        </div>
+        <div style="text-align:center; margin-top:1.5rem;">
+            <button class="btn btn-primary" onclick="startQuestions()">Continue</button>
+        </div>
+    </div>
+
+    <!-- ══ Screen: Questions ══ -->
+    <div class="screen" id="screen-questions">
+        <div class="question-card" id="questionCard">
+            <!-- Filled by JS -->
+        </div>
+        <div class="nav-buttons">
+            <button class="btn btn-secondary" id="btnPrev" onclick="prevQuestion()">Back</button>
+            <button class="btn btn-primary" id="btnNext" onclick="nextQuestion()" disabled>Next</button>
+        </div>
+    </div>
+
+    <!-- ══ Screen: Report ══ -->
+    <div class="screen" id="screen-report">
+        <div id="reportContent">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// Assessment Data (mirrors Python version)
+// ══════════════════════════════════════════════════════
+
+const DIMENSIONS = {
+    data_infrastructure: {
+        name: "Data Infrastructure",
+        weight: 0.20,
+        description: "Data quality, accessibility, governance, and pipeline maturity",
+        questions: [
+            {
+                id: "data_centralized",
+                text: "How centralized is your organization's data?",
+                options: [
+                    [1, "Siloed across departments with no central catalog"],
+                    [2, "Some shared databases but mostly fragmented"],
+                    [3, "Central data warehouse exists but adoption varies"],
+                    [4, "Unified data platform with good cross-team access"],
+                    [5, "Fully integrated data mesh/lakehouse with self-serve access"],
+                ],
+            },
+            {
+                id: "data_quality",
+                text: "How would you rate your data quality and documentation?",
+                options: [
+                    [1, "No data quality processes; undocumented schemas"],
+                    [2, "Ad-hoc cleaning; minimal documentation"],
+                    [3, "Some automated quality checks; partial documentation"],
+                    [4, "Systematic quality monitoring; well-documented schemas"],
+                    [5, "Comprehensive data quality framework with lineage tracking"],
+                ],
+            },
+            {
+                id: "data_pipelines",
+                text: "What is the state of your data pipelines?",
+                options: [
+                    [1, "Mostly manual exports (CSV, spreadsheets)"],
+                    [2, "Some scheduled ETL jobs but fragile"],
+                    [3, "Managed ETL/ELT with basic monitoring"],
+                    [4, "Modern orchestrated pipelines (Airflow, dbt, etc.)"],
+                    [5, "Real-time streaming + batch pipelines with full observability"],
+                ],
+            },
+        ],
+    },
+    technical_readiness: {
+        name: "Technical Readiness",
+        weight: 0.18,
+        description: "Cloud maturity, API infrastructure, and security posture",
+        questions: [
+            {
+                id: "cloud_maturity",
+                text: "What is your cloud infrastructure maturity?",
+                options: [
+                    [1, "Fully on-premises with no cloud strategy"],
+                    [2, "Beginning cloud migration; mostly lift-and-shift"],
+                    [3, "Hybrid cloud; some cloud-native services"],
+                    [4, "Cloud-first with containerized workloads"],
+                    [5, "Cloud-native with IaC, auto-scaling, and multi-region"],
+                ],
+            },
+            {
+                id: "api_infrastructure",
+                text: "How mature is your API infrastructure?",
+                options: [
+                    [1, "No APIs; systems communicate via file transfers or direct DB"],
+                    [2, "A few internal APIs, inconsistent design"],
+                    [3, "API gateway in place; REST APIs for key services"],
+                    [4, "Well-governed API platform with versioning and docs"],
+                    [5, "API-first architecture with developer portal and rate limiting"],
+                ],
+            },
+            {
+                id: "security_posture",
+                text: "How would you describe your security and compliance posture?",
+                options: [
+                    [1, "Minimal security controls; no formal compliance"],
+                    [2, "Basic security (firewalls, AV) but gaps in policy"],
+                    [3, "Established security team; SOC2 or equivalent in progress"],
+                    [4, "Mature security program with incident response and audits"],
+                    [5, "Zero-trust architecture; automated compliance; red team exercises"],
+                ],
+            },
+        ],
+    },
+    organizational_alignment: {
+        name: "Organizational Alignment",
+        weight: 0.20,
+        description: "Executive sponsorship, AI strategy, and change management",
+        questions: [
+            {
+                id: "exec_sponsorship",
+                text: "What level of executive sponsorship exists for AI initiatives?",
+                options: [
+                    [1, "No executive awareness or interest in AI"],
+                    [2, "Curiosity from some leaders but no formal backing"],
+                    [3, "One executive sponsor; AI is in strategic discussions"],
+                    [4, "C-suite aligned on AI strategy with dedicated budget"],
+                    [5, "CEO-led AI vision with board-level oversight and investment"],
+                ],
+            },
+            {
+                id: "ai_strategy",
+                text: "Does your organization have a defined AI strategy?",
+                options: [
+                    [1, "No AI strategy or roadmap"],
+                    [2, "Informal ideas about where AI could help"],
+                    [3, "Written AI strategy exists but not widely communicated"],
+                    [4, "Clear AI roadmap tied to business objectives"],
+                    [5, "Living AI strategy with OKRs, governance, and regular reviews"],
+                ],
+            },
+            {
+                id: "change_management",
+                text: "How does your organization handle technology-driven change?",
+                options: [
+                    [1, "Resistant to change; new tools rarely adopted"],
+                    [2, "Change happens but with friction and low adoption"],
+                    [3, "Formal change management for major initiatives"],
+                    [4, "Strong change culture with training and feedback loops"],
+                    [5, "Continuous improvement mindset; employees expect and embrace change"],
+                ],
+            },
+        ],
+    },
+    team_skills: {
+        name: "Team & Skills",
+        weight: 0.15,
+        description: "AI/ML talent, technical literacy, and training investment",
+        questions: [
+            {
+                id: "ai_talent",
+                text: "What AI/ML talent does your organization have?",
+                options: [
+                    [1, "No dedicated AI/ML roles"],
+                    [2, "One or two data analysts exploring ML on the side"],
+                    [3, "Small data science team with some ML in production"],
+                    [4, "Established ML engineering team with MLOps practices"],
+                    [5, "Full AI org with research, engineering, and product roles"],
+                ],
+            },
+            {
+                id: "tech_literacy",
+                text: "What is the general AI/technical literacy across the business?",
+                options: [
+                    [1, "Most employees have no understanding of AI concepts"],
+                    [2, "Some awareness from media but many misconceptions"],
+                    [3, "Basic AI literacy; people understand what LLMs can do"],
+                    [4, "Good literacy; teams can articulate AI use cases for their work"],
+                    [5, "High literacy; non-technical staff can prompt engineer and evaluate AI outputs"],
+                ],
+            },
+            {
+                id: "training_investment",
+                text: "How much does your organization invest in AI-related training?",
+                options: [
+                    [1, "No AI training programs or budget"],
+                    [2, "Occasional lunch-and-learns or ad-hoc courses"],
+                    [3, "Structured training for technical teams"],
+                    [4, "Organization-wide AI literacy program with role-specific tracks"],
+                    [5, "Continuous learning culture with AI certifications, hackathons, and experimentation time"],
+                ],
+            },
+        ],
+    },
+    use_case_clarity: {
+        name: "Use Case Clarity",
+        weight: 0.15,
+        description: "Defined use cases, ROI expectations, and success metrics",
+        questions: [
+            {
+                id: "use_case_definition",
+                text: "How well-defined are your AI use cases?",
+                options: [
+                    [1, "No specific use cases identified"],
+                    [2, "Vague ideas ('we should use AI for something')"],
+                    [3, "Several use cases identified with rough business cases"],
+                    [4, "Prioritized use case backlog with clear problem statements"],
+                    [5, "Validated use cases with pilots, measured impact, and scaling plans"],
+                ],
+            },
+            {
+                id: "roi_framework",
+                text: "Do you have a framework for measuring AI ROI?",
+                options: [
+                    [1, "No thought given to measuring AI value"],
+                    [2, "Expect AI to 'just work' without defined metrics"],
+                    [3, "Basic cost-savings estimates for proposed use cases"],
+                    [4, "ROI models with baseline measurements and target KPIs"],
+                    [5, "Mature measurement framework with A/B testing and continuous ROI tracking"],
+                ],
+            },
+            {
+                id: "success_criteria",
+                text: "How clear are the success criteria for AI projects?",
+                options: [
+                    [1, "No success criteria defined"],
+                    [2, "Vague goals ('improve efficiency')"],
+                    [3, "Some quantitative targets for key projects"],
+                    [4, "SMART goals for each initiative with baseline data"],
+                    [5, "OKR framework with leading/lagging indicators and executive dashboards"],
+                ],
+            },
+        ],
+    },
+    governance_compliance: {
+        name: "Governance & Compliance",
+        weight: 0.12,
+        description: "AI policies, regulatory awareness, and ethical frameworks",
+        questions: [
+            {
+                id: "ai_policy",
+                text: "Does your organization have AI usage policies?",
+                options: [
+                    [1, "No AI policies; employees use AI tools ad-hoc"],
+                    [2, "Informal guidelines but not enforced"],
+                    [3, "Written acceptable-use policy for AI tools"],
+                    [4, "Comprehensive AI governance framework with review boards"],
+                    [5, "Mature AI governance with risk tiers, model cards, and audit trails"],
+                ],
+            },
+            {
+                id: "regulatory_awareness",
+                text: "How prepared are you for AI-related regulation (EU AI Act, etc.)?",
+                options: [
+                    [1, "Unaware of AI-specific regulations"],
+                    [2, "Aware regulations exist but haven't assessed impact"],
+                    [3, "Legal team has reviewed key regulations; gap analysis started"],
+                    [4, "Compliance roadmap in place with responsible AI principles"],
+                    [5, "Proactive compliance program with risk classification and documentation"],
+                ],
+            },
+            {
+                id: "ethical_framework",
+                text: "Does your organization have an AI ethics framework?",
+                options: [
+                    [1, "No consideration of AI ethics"],
+                    [2, "Awareness of ethical issues but no formal approach"],
+                    [3, "Ethics principles defined but not operationalized"],
+                    [4, "Ethics review process for AI projects with clear guidelines"],
+                    [5, "Ethics board, bias testing, transparency reports, and stakeholder engagement"],
+                ],
+            },
+        ],
+    },
+};
+
+const RECOMMENDATIONS = {
+    data_infrastructure: {
+        1: ["Start with a data audit \u2014 catalog what data exists across the organization", "Identify 2-3 high-value datasets and centralize them as a pilot", "Appoint a data owner for each major dataset"],
+        2: ["Invest in a data catalog tool to improve discoverability", "Establish basic data quality checks on critical pipelines", "Create a cross-functional data governance working group"],
+        3: ["Expand automated data quality monitoring across all key datasets", "Implement data lineage tracking to support AI model transparency", "Evaluate modern data stack tools (dbt, Fivetran) to reduce pipeline maintenance"],
+        4: ["Consider real-time data capabilities for time-sensitive AI use cases", "Implement data contracts between producing and consuming teams", "Build self-serve data access with proper access controls for AI experimentation"],
+        5: ["Optimize data infrastructure costs as AI workloads scale", "Explore synthetic data generation for edge cases and testing", "Establish data sharing partnerships to enrich AI models"],
+    },
+    technical_readiness: {
+        1: ["Develop a cloud migration strategy \u2014 this is a prerequisite for most AI platforms", "Start with SaaS AI tools (like Claude) that don't require infrastructure changes", "Assess current security posture and create a remediation plan"],
+        2: ["Accelerate cloud migration with focus on data and compute workloads", "Standardize on API-first design for new services", "Implement identity and access management (IAM) suitable for AI services"],
+        3: ["Set up dedicated AI/ML infrastructure (GPU compute, model serving)", "Build API gateway capabilities to manage AI service integrations", "Implement network security controls for AI model endpoints"],
+        4: ["Optimize cloud costs for AI workloads with spot instances and auto-scaling", "Build internal AI platform services (prompt management, evaluation, monitoring)", "Implement AI-specific security controls (prompt injection defense, output filtering)"],
+        5: ["Evaluate edge deployment for latency-sensitive AI applications", "Build multi-model orchestration capabilities", "Contribute to open-source AI infrastructure projects to attract talent"],
+    },
+    organizational_alignment: {
+        1: ["Arrange an executive briefing on AI opportunities relevant to your industry", "Share competitor AI initiatives to create urgency", "Identify one champion who can advocate for an initial AI exploration"],
+        2: ["Propose a small AI pilot with a sympathetic business unit leader", "Create a simple AI opportunity assessment tied to existing strategic priorities", "Build a 'lunch and learn' series to raise AI awareness among leaders"],
+        3: ["Formalize AI strategy with clear connection to business outcomes", "Secure dedicated AI budget separate from general IT spend", "Establish an AI steering committee with cross-functional representation"],
+        4: ["Develop an AI communication plan to maintain organizational momentum", "Create internal AI success stories and share them widely", "Build an AI center of excellence to scale best practices"],
+        5: ["Position AI as core to company identity and competitive strategy", "Explore AI-native business models and revenue streams", "Engage board of directors in AI governance and strategic oversight"],
+    },
+    team_skills: {
+        1: ["Identify internal 'AI curious' employees who could become champions", "Partner with an AI vendor (like Anthropic) that provides enablement support", "Start with no-code/low-code AI tools to demonstrate value without hiring"],
+        2: ["Invest in AI literacy training for business stakeholders", "Hire or contract 1-2 ML engineers to lead initial projects", "Create an internal AI community of practice"],
+        3: ["Develop role-specific AI training (prompt engineering for analysts, MLOps for engineers)", "Build career paths for AI roles to improve retention", "Run internal hackathons to surface AI innovation from across the org"],
+        4: ["Create AI mentorship programs pairing senior and junior talent", "Invest in advanced AI research capabilities for competitive advantage", "Build partnerships with universities for talent pipeline"],
+        5: ["Publish AI research and open-source contributions to attract top talent", "Create internal AI certification programs", "Build an AI ethics specialization within the team"],
+    },
+    use_case_clarity: {
+        1: ["Run a structured AI ideation workshop with each business unit", "Look at industry peers \u2014 what AI use cases are they pursuing?", "Start with internal productivity use cases (summarization, search, drafting) for quick wins"],
+        2: ["Prioritize use cases using an impact vs. feasibility matrix", "Define specific problem statements: what decision or task will AI improve?", "Estimate the business value of your top 3 use cases"],
+        3: ["Build lightweight proofs of concept for top-priority use cases", "Establish baseline metrics before deploying AI solutions", "Create a use case intake process so new ideas are captured systematically"],
+        4: ["Develop a scaling playbook for moving from pilot to production", "Implement A/B testing frameworks to measure AI impact rigorously", "Map use case dependencies to identify platform investments"],
+        5: ["Explore AI-native workflows that reimagine processes (not just automate them)", "Build an internal marketplace of reusable AI components", "Share use case learnings across business units to accelerate adoption"],
+    },
+    governance_compliance: {
+        1: ["Draft a basic AI acceptable-use policy immediately \u2014 this is urgent", "Audit what AI tools employees are already using (shadow AI)", "Brief legal/compliance team on emerging AI regulations in your sector"],
+        2: ["Formalize AI usage policies with input from legal, security, and business teams", "Classify existing and planned AI use cases by risk level", "Assign AI governance responsibility to a specific role or team"],
+        3: ["Implement an AI project review process (lightweight for low-risk, thorough for high-risk)", "Map your AI use cases to EU AI Act risk categories", "Develop AI transparency guidelines for customer-facing applications"],
+        4: ["Build automated compliance monitoring for AI systems", "Implement bias testing and fairness metrics for AI models", "Create incident response procedures specific to AI failures"],
+        5: ["Engage with industry groups and regulators to shape AI policy", "Publish an annual AI transparency report", "Build AI governance tooling that can be shared or commercialized"],
+    },
+};
+
+const TIERS = [
+    { name: "Early Stage", range: [1.0, 2.0], css: "tier-early", description: "Your organization is at the beginning of its AI journey. Focus on building foundational capabilities before investing in AI solutions." },
+    { name: "Exploring", range: [2.0, 3.0], css: "tier-exploring", description: "You have some building blocks in place. Targeted pilots with low-risk use cases can build momentum while you strengthen foundations." },
+    { name: "Ready", range: [3.0, 4.0], css: "tier-ready", description: "Your organization has solid fundamentals for AI adoption. You can pursue strategic AI initiatives with confidence." },
+    { name: "Advanced", range: [4.0, 5.01], css: "tier-advanced", description: "You are well-positioned to lead in AI adoption. Focus on scaling, optimization, and competitive differentiation through AI." },
+];
+
+const NEXT_STEPS = {
+    early: [
+        "Start with AI literacy \u2014 educate leadership on what's possible",
+        "Audit your data landscape and identify quick-win datasets",
+        "Run a low-risk AI pilot using a managed service (e.g., Claude API)",
+        "Draft basic AI usage policies before tools proliferate",
+    ],
+    exploring: [
+        "Formalize your AI strategy and tie it to business objectives",
+        "Invest in data infrastructure to support AI workloads",
+        "Launch 2-3 focused pilots with clear success metrics",
+        "Build an AI governance framework proportional to your risk level",
+    ],
+    ready: [
+        "Scale successful pilots into production deployments",
+        "Build internal AI platform capabilities for reuse",
+        "Develop advanced measurement frameworks for AI ROI",
+        "Create an AI center of excellence to spread best practices",
+    ],
+    advanced: [
+        "Explore AI-native business models and revenue opportunities",
+        "Invest in cutting-edge AI research for competitive advantage",
+        "Lead industry conversations on responsible AI",
+        "Build and share AI tooling to attract top talent",
+    ],
+};
+
+// ══════════════════════════════════════════════════════
+// State
+// ══════════════════════════════════════════════════════
+
+let companyInfo = {};
+let allQuestions = [];    // flat list of {dimKey, dimName, question}
+let answers = {};         // questionId -> score
+let currentQ = 0;
+
+// Flatten questions
+for (const [dimKey, dim] of Object.entries(DIMENSIONS)) {
+    for (const q of dim.questions) {
+        allQuestions.push({ dimKey, dimName: dim.name, question: q });
+    }
+}
+
+// ══════════════════════════════════════════════════════
+// Navigation
+// ══════════════════════════════════════════════════════
+
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+}
+
+function startAssessment() {
+    showScreen('company');
+}
+
+function startQuestions() {
+    companyInfo = {
+        company: document.getElementById('companyName').value || 'Your Organization',
+        industry: document.getElementById('companyIndustry').value || 'Not specified',
+        size: document.getElementById('companySize').value || 'Not specified',
+        respondent: document.getElementById('respondentName').value || 'Not specified',
+        date: new Date().toISOString().split('T')[0],
+    };
+    document.getElementById('progressContainer').style.display = 'block';
+    currentQ = 0;
+    renderQuestion();
+    showScreen('questions');
+}
+
+function renderQuestion() {
+    const { dimName, question } = allQuestions[currentQ];
+    const total = allQuestions.length;
+    const pct = Math.round((currentQ / total) * 100);
+
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `Question ${currentQ + 1} of ${total}`;
+
+    let html = `<div class="dimension-badge">${dimName}</div>`;
+    html += `<div class="question-text">${question.text}</div>`;
+    html += `<div class="options">`;
+    for (const [score, label] of question.options) {
+        const selected = answers[question.id] === score ? ' selected' : '';
+        html += `<div class="option${selected}" onclick="selectOption('${question.id}', ${score}, this)">
+            <div class="option-score">${score}</div>
+            <div class="option-label">${label}</div>
+        </div>`;
+    }
+    html += `</div>`;
+
+    document.getElementById('questionCard').innerHTML = html;
+    document.getElementById('btnPrev').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+    document.getElementById('btnNext').disabled = !answers[question.id];
+    document.getElementById('btnNext').textContent = currentQ === total - 1 ? 'View Results' : 'Next';
+}
+
+function selectOption(qId, score, el) {
+    answers[qId] = score;
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('btnNext').disabled = false;
+}
+
+function nextQuestion() {
+    if (currentQ < allQuestions.length - 1) {
+        currentQ++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+        generateReport();
+    }
+}
+
+function prevQuestion() {
+    if (currentQ > 0) {
+        currentQ--;
+        renderQuestion();
+    }
+}
+
+// ══════════════════════════════════════════════════════
+// Scoring & Report
+// ══════════════════════════════════════════════════════
+
+function getTier(score) {
+    for (const t of TIERS) {
+        if (score >= t.range[0] && score < t.range[1]) return t;
+    }
+    return TIERS[TIERS.length - 1];
+}
+
+function getScoreColor(score) {
+    if (score >= 4.0) return 'var(--cyan)';
+    if (score >= 3.0) return 'var(--green)';
+    if (score >= 2.0) return 'var(--yellow)';
+    return 'var(--red)';
+}
+
+function generateReport() {
+    document.getElementById('progressContainer').style.display = 'none';
+
+    // Calculate dimension scores
+    const dimScores = {};
+    for (const [dimKey, dim] of Object.entries(DIMENSIONS)) {
+        const qScores = dim.questions.map(q => answers[q.id] || 1);
+        dimScores[dimKey] = qScores.reduce((a, b) => a + b, 0) / qScores.length;
+    }
+
+    // Weighted overall
+    let overall = 0;
+    for (const [dimKey, dim] of Object.entries(DIMENSIONS)) {
+        overall += dimScores[dimKey] * dim.weight;
+    }
+    overall = Math.round(overall * 100) / 100;
+
+    const tier = getTier(overall);
+
+    // Sorted dims
+    const sorted = Object.entries(dimScores).sort((a, b) => b[1] - a[1]);
+    const strengths = sorted.filter(([, v]) => v >= 3.5);
+    const gaps = sorted.filter(([, v]) => v < 3.0);
+
+    // Next steps
+    let stepsKey = 'early';
+    if (overall >= 4.0) stepsKey = 'advanced';
+    else if (overall >= 3.0) stepsKey = 'ready';
+    else if (overall >= 2.0) stepsKey = 'exploring';
+
+    // Build HTML
+    let html = '';
+
+    // Overall score
+    html += `<div class="report-section">
+        <h2>Overall Readiness Score</h2>
+        <div class="overall-score">
+            <div class="score-value" style="color:${getScoreColor(overall)}">${overall.toFixed(1)}<span class="score-max"> / 5.0</span></div>
+            <div class="tier-badge ${tier.css}">${tier.name}</div>
+            <div class="tier-description">${tier.description}</div>
+        </div>
+    </div>`;
+
+    // Dimension scores
+    html += `<div class="report-section"><h2>Dimension Scores</h2>`;
+    for (const [dimKey, score] of sorted) {
+        const pct = (score / 5 * 100).toFixed(0);
+        html += `<div class="dim-score-row">
+            <div class="dim-score-label">${DIMENSIONS[dimKey].name}</div>
+            <div class="dim-score-bar-bg">
+                <div class="dim-score-bar-fill" style="width:${pct}%; background:${getScoreColor(score)}"></div>
+            </div>
+            <div class="dim-score-value" style="color:${getScoreColor(score)}">${score.toFixed(1)}</div>
+        </div>`;
+    }
+    html += `</div>`;
+
+    // Radar chart (canvas)
+    html += `<div class="report-section">
+        <h2>Readiness Profile</h2>
+        <div class="radar-container"><canvas id="radarCanvas" width="400" height="400"></canvas></div>
+    </div>`;
+
+    // Findings
+    html += `<div class="report-section"><h2>Key Findings</h2>`;
+    if (strengths.length > 0) {
+        html += `<div style="margin-bottom:1rem;"><strong style="color:var(--green);">Strengths</strong>`;
+        for (const [dk, sc] of strengths) {
+            html += `<div class="finding-item"><div class="finding-dot strength"></div>${DIMENSIONS[dk].name} <span class="finding-score">(${sc.toFixed(1)})</span></div>`;
+        }
+        html += `</div>`;
+    } else {
+        html += `<p style="color:var(--yellow);">No strong areas yet (all below 3.5)</p>`;
+    }
+    if (gaps.length > 0) {
+        html += `<div><strong style="color:var(--red);">Priority Gaps</strong>`;
+        for (const [dk, sc] of gaps) {
+            html += `<div class="finding-item"><div class="finding-dot gap"></div>${DIMENSIONS[dk].name} <span class="finding-score">(${sc.toFixed(1)})</span></div>`;
+        }
+        html += `</div>`;
+    } else {
+        html += `<p style="color:var(--green);">No critical gaps (all above 3.0)</p>`;
+    }
+    html += `</div>`;
+
+    // Recommendations (lowest score first)
+    html += `<div class="report-section"><h2>Recommendations</h2>`;
+    for (const [dimKey, score] of [...sorted].reverse()) {
+        const scoreInt = Math.max(1, Math.min(5, Math.round(score)));
+        const recs = RECOMMENDATIONS[dimKey][scoreInt] || [];
+        const dimTier = getTier(score);
+        html += `<div class="rec-dimension">
+            <div class="rec-dim-header">
+                <span class="rec-dim-name">${DIMENSIONS[dimKey].name}</span>
+                <span class="rec-dim-score">${score.toFixed(1)} &mdash; ${dimTier.name}</span>
+            </div>
+            <ul class="rec-list">${recs.map(r => `<li>${r}</li>`).join('')}</ul>
+        </div>`;
+    }
+    html += `</div>`;
+
+    // Next steps
+    html += `<div class="report-section"><h2>Suggested Next Steps</h2>`;
+    NEXT_STEPS[stepsKey].forEach((step, i) => {
+        html += `<div class="next-step"><div class="step-num">${i + 1}</div><div class="step-text">${step}</div></div>`;
+    });
+    html += `</div>`;
+
+    // Export
+    html += `<div class="report-section" style="text-align:center;">
+        <h2>Export</h2>
+        <div class="export-row">
+            <button class="btn btn-secondary" onclick="exportJSON()">Download JSON</button>
+            <button class="btn btn-secondary" onclick="window.print()">Print / PDF</button>
+            <button class="btn btn-primary" onclick="restartAssessment()">Start New Assessment</button>
+        </div>
+    </div>`;
+
+    // Footer
+    html += `<div class="footer">
+        Generated by Enterprise AI Readiness Assessment Tool<br>
+        Built by Daniel Contreras with Claude Code &middot; ${companyInfo.date}
+    </div>`;
+
+    document.getElementById('reportContent').innerHTML = html;
+    showScreen('report');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Draw radar chart after DOM is ready
+    setTimeout(() => drawRadar(dimScores), 100);
+}
+
+// ══════════════════════════════════════════════════════
+// Radar Chart (Canvas)
+// ══════════════════════════════════════════════════════
+
+function drawRadar(dimScores) {
+    const canvas = document.getElementById('radarCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cx = 200, cy = 200, maxR = 150;
+    const keys = Object.keys(DIMENSIONS);
+    const n = keys.length;
+
+    ctx.clearRect(0, 0, 400, 400);
+
+    const angles = keys.map((_, i) => (2 * Math.PI * i / n) - Math.PI / 2);
+
+    // Grid rings
+    for (let ring = 1; ring <= 5; ring++) {
+        const r = maxR * ring / 5;
+        ctx.beginPath();
+        for (let i = 0; i <= n; i++) {
+            const a = angles[i % n];
+            const x = cx + r * Math.cos(a);
+            const y = cy + r * Math.sin(a);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    }
+
+    // Axes
+    for (let i = 0; i < n; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + maxR * Math.cos(angles[i]), cy + maxR * Math.sin(angles[i]));
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+        ctx.stroke();
+    }
+
+    // Data polygon
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+        const idx = i % n;
+        const r = maxR * dimScores[keys[idx]] / 5;
+        const x = cx + r * Math.cos(angles[idx]);
+        const y = cy + r * Math.sin(angles[idx]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.fillStyle = 'rgba(108, 99, 255, 0.2)';
+    ctx.fill();
+    ctx.strokeStyle = '#6c63ff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Data points
+    for (let i = 0; i < n; i++) {
+        const r = maxR * dimScores[keys[i]] / 5;
+        const x = cx + r * Math.cos(angles[i]);
+        const y = cy + r * Math.sin(angles[i]);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fillStyle = '#6c63ff';
+        ctx.fill();
+    }
+
+    // Labels
+    ctx.font = '11px Inter, sans-serif';
+    ctx.fillStyle = '#8888a0';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < n; i++) {
+        const lr = maxR + 25;
+        const x = cx + lr * Math.cos(angles[i]);
+        const y = cy + lr * Math.sin(angles[i]);
+        const label = `${DIMENSIONS[keys[i]].name} (${dimScores[keys[i]].toFixed(1)})`;
+
+        if (Math.cos(angles[i]) < -0.1) {
+            ctx.textAlign = 'right';
+        } else if (Math.cos(angles[i]) > 0.1) {
+            ctx.textAlign = 'left';
+        } else {
+            ctx.textAlign = 'center';
+        }
+        ctx.fillText(label, x, y);
+    }
+}
+
+// ══════════════════════════════════════════════════════
+// Export
+// ══════════════════════════════════════════════════════
+
+function exportJSON() {
+    const dimScores = {};
+    for (const [dimKey, dim] of Object.entries(DIMENSIONS)) {
+        const qScores = dim.questions.map(q => answers[q.id] || 1);
+        dimScores[dim.name] = Math.round((qScores.reduce((a, b) => a + b, 0) / qScores.length) * 100) / 100;
+    }
+    let overall = 0;
+    for (const [dimKey, dim] of Object.entries(DIMENSIONS)) {
+        const qScores = dim.questions.map(q => answers[q.id] || 1);
+        const avg = qScores.reduce((a, b) => a + b, 0) / qScores.length;
+        overall += avg * dim.weight;
+    }
+
+    const data = {
+        company_info: companyInfo,
+        dimension_scores: dimScores,
+        overall_score: Math.round(overall * 100) / 100,
+        readiness_tier: getTier(overall).name,
+        generated: new Date().toISOString(),
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ai_readiness_${companyInfo.company.toLowerCase().replace(/\s+/g, '_')}_${companyInfo.date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function restartAssessment() {
+    answers = {};
+    currentQ = 0;
+    showScreen('intro');
+    window.scrollTo({ top: 0 });
+}
+</script>
+</body>
+</html>
